@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SmartDetect - Detect Anomalies</title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/detect.css') }}">
+
+</head>
+
+<body>
+
+<!-- Sidebar -->
+
+<div class="sidebar">
+
+    <div class="logo">
+
+        <i class="fas fa-shield-alt"></i>
+
+        <h2>SmartDetect</h2>
+
+        <p>AI Monitoring</p>
+
+    </div>
+
+    <ul>
+
+        <li><a href="/dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+
+        <li><a href="/upload"><i class="fas fa-upload"></i> Upload Dataset</a></li>
+
+        <li><a href="/train"><i class="fas fa-brain"></i> Train Model</a></li>
+
+        <li class="active">
+            <a href="/detect"><i class="fas fa-search"></i> Detect Anomalies</a>
+        </li>
+
+        <li><a href="/results"><i class="fas fa-chart-line"></i> Results</a></li>
+
+        <li><a href="/reports"><i class="fas fa-file-alt"></i> Reports</a></li>
+
+    </ul>
+
+</div>
+
+<!-- Main Content -->
+
+<div class="main-content">
+
+    <div class="detect-card">
+
+        <i class="fas fa-search search-icon"></i>
+
+        <h1>Detect Anomalies</h1>
+
+        <p>Analyze your uploaded dataset using the trained Deep Autoencoder.</p>
+
+        <div class="status-grid">
+
+            <div class="status-box">
+                <h3>Dataset</h3>
+                <p>✅ Uploaded</p>
+            </div>
+
+            <div class="status-box">
+                <h3>Model</h3>
+                <p>✅ Trained</p>
+            </div>
+
+        </div>
+
+        <form method="POST">
+
+            <button type="submit">
+
+               🔍 Start Detection
+
+            </button>
+<div class="progress-section">
+
+    <h3>Detection Progress</h3>
+
+    <div class="progress-bar">
+
+        <div class="progress-fill" id="detectProgress"></div>
+
+    </div>
+
+    <p id="detectText">
+
+        {% if success %}
+            ✅ {{ success }}
+        {% elif error %}
+            ❌ {{ error }}
+        {% else %}
+            Waiting to detect anomalies...
+        {% endif %}
+
+    </p>
+
+</div>
+
+
+{% if results %}
+
+<div class="result-summary">
+
+    <h3>✅ Detection Completed Successfully</h3>
+
+    <hr>
+
+    <p><strong>Total Records:</strong> {{ results.total_records }}</p>
+
+    <p><strong>Normal Records:</strong> {{ results.normal_records }}</p>
+
+    <p><strong>Anomaly Records:</strong> {{ results.anomaly_records }}</p>
+
+    <p><strong>Threshold:</strong> {{ "%.6f"|format(results.threshold) }}</p>
+
+</div>
+
+{% endif %}
+
+{% if error %}
+
+<div class="error-box">
+
+    ❌ {{ error }}
+
+</div>
+
+<div class="error-message">
+
+    {{ error }}
+
+</div>
+
+{% endif %}
+        </form>
+
+        <div class="result-box">
+
+            <h2>Detection Status</h2>
+
+            <p>Waiting to start detection...</p>
+
+        </div>
+
+    </div>
+
+</div>
+<script src="{{ url_for('static', filename='js/detect.js') }}"></script>
+</body>
+
+</html>

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SmartDetect Dashboard</title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+</head>
+
+<body>
+
+<!-- Sidebar -->
+
+<div class="sidebar">
+
+    <div class="logo">
+
+        <i class="fas fa-shield-alt"></i>
+
+        <h2>SmartDetect</h2>
+
+        <p>AI Monitoring</p>
+
+    </div>
+
+    <ul>
+
+        <li class="active">
+            <a href="/dashboard">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+            </a>
+        </li>
+
+        <li>
+            <a href="/upload">
+                <i class="fas fa-upload"></i>
+                <span>Upload Dataset</span>
+            </a>
+        </li>
+
+        <li>
+            <a href="/train">
+                <i class="fas fa-brain"></i>
+                <span>Train Model</span>
+            </a>
+        </li>
+
+        <li>
+            <a href="/detect">
+                <i class="fas fa-search"></i>
+                <span>Detect Anomalies</span>
+            </a>
+        </li>
+
+        <li>
+            <a href="/results">
+                <i class="fas fa-chart-line"></i>
+                <span>Results</span>
+            </a>
+        </li>
+
+        <li>
+            <a href="/reports">
+                <i class="fas fa-file-alt"></i>
+                <span>Reports</span>
+            </a>
+        </li>
+
+    </ul>
+
+</div>
+
+<!-- Content -->
+
+<div class="content">
+
+<header>
+
+    <div>
+
+        <h1>Dashboard</h1>
+
+        <p>AI Driven Anomaly Detection using Deep Autoencoders</p>
+
+    </div>
+
+    <div class="profile">
+
+        <i class="fas fa-bell notification"></i>
+
+        <div class="user">
+
+            <div class="avatar">
+
+                {{ full_name[0] }}
+
+            </div>
+
+            <div>
+
+                <strong>{{ full_name }}</strong>
+
+                <br>
+
+                <small>Administrator</small>
+
+            </div>
+
+        </div>
+
+        <a href="/logout" class="logout">
+
+            Logout
+
+        </a>
+
+    </div>
+
+</header>
+
+<section class="cards">
+
+    <div class="card">
+
+        <i class="fas fa-database"></i>
+
+        <h2>{{ results.total_records if results else "--" }}</h2>
+        <p>Total Records</p>
+
+    </div>
+
+    <div class="card">
+
+        <i class="fas fa-check-circle"></i>
+
+        <h2>{{ results.normal_records if results else "--" }}</h2>
+        <p>Normal Records</p>
+
+    </div>
+
+    <div class="card">
+
+        <i class="fas fa-exclamation-triangle"></i>
+
+        <h2>{{ results.anomaly_records if results else "--" }}</h2>
+        <p>Anomalies Detected</p>
+
+    </div>
+
+    <div class="card">
+
+        <i class="fas fa-bullseye"></i>
+
+        <h2>{{ "%.4f"|format(training.training_loss) if training else "--" }}</h2>
+
+        <p>Training Loss</p>
+
+    </div>
+    
+    <div class="card">
+
+        <i class="fas fa-heartbeat"></i>
+
+        <h2>
+
+            {% if results and results.total_records > 0 %}
+
+                {{ ((results.normal_records / results.total_records) * 100)|round(1) }}%
+
+            {% else %}
+
+                --
+
+            {% endif %}
+
+        </h2>
+
+        <p>AI Health Score</p>
+
+    </div>
+</section>
+
+<section class="bottom">
+
+    <div class="activity">
+
+        <h2>Recent Activity</h2>
+        <ul>
+
+            <li>✅ User Logged In</li>
+
+            <li>📂 Dataset Uploaded Successfully</li>
+
+            <li>🤖 {{ training.model_status if training else "Model Not Trained" }}</li>
+
+            <li>📊 {{ results.total_records if results else 0 }} Records Processed</li>
+
+            <li>⚠ {{ results.anomaly_records if results else 0 }} Anomalies Detected</li>
+
+        </ul>
+        
+
+    </div>
+
+    <div class="status">
+
+        <h2>System Status</h2>
+
+        <div class="status-box">
+
+            <h3>✔ SmartDetect Operational</h3>
+            
+            <p><strong>Last Training:</strong>
+            {{ training.trained_on if training else "--" }}
+            </p>
+
+            <p><strong>Model Status:</strong>
+            {{ training.model_status if training else "Not Trained" }}</p>
+
+            <p><strong>Training Loss:</strong>
+            {{ "%.4f"|format(training.training_loss) if training else "--" }}</p>
+
+            <p><strong>Total Records:</strong>
+            {{ results.total_records if results else "--" }}</p>
+
+
+        </div>
+
+
+        <div class="status-box">
+
+            <h3>📂 Dataset Information</h3>
+            
+            <p><strong>Dataset Name:</strong>
+            {{ session.get("dataset_name", "No Dataset Uploaded") }}
+            </p>
+            
+            <p><strong>Rows:</strong>
+            {{ training.dataset_rows if training else "--" }}
+            </p>
+
+            <p><strong>Columns:</strong>
+            {{ training.dataset_columns if training else "--" }}
+            </p>
+            
+            <p>Total Records:
+            {{ results.total_records if results else "--" }}
+            </p>
+
+            <p>Normal Records:
+            {{ results.normal_records if results else "--" }}
+            </p>
+
+            <p>Anomaly Records:
+            {{ results.anomaly_records if results else "--" }}
+            </p>
+
+        </div>
+    </div>
+
+</section>
+
+<section class="graphs-container">
+
+    <div class="graph-card">
+
+        <h2>📈 Training Loss Curve</h2>
+
+        <img src="/graphs/loss_curve.png"
+             alt="Training Loss">
+
+    </div>
+
+    <div class="graph-card">
+
+        <h2>🥧 Normal vs Anomaly Distribution</h2>
+
+        <img src="/graphs/anomaly_pie.png"
+             alt="Anomaly Pie Chart">
+
+    </div>
+
+</section>
+
+</div>
+
+</body>
+
+</html>

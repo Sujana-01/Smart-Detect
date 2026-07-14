@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>SmartDetect - Reports</title>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+<link rel="stylesheet"
+href="{{ url_for('static', filename='css/reports.css') }}">
+
+</head>
+
+<body>
+
+<div class="sidebar">
+
+    <div class="logo">
+
+        <i class="fas fa-shield-alt"></i>
+
+        <h2>SmartDetect</h2>
+
+        <p>AI Monitoring</p>
+
+    </div>
+
+    <ul>
+
+        <li><a href="/dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+
+        <li><a href="/upload"><i class="fas fa-upload"></i> Upload Dataset</a></li>
+
+        <li><a href="/train"><i class="fas fa-brain"></i> Train Model</a></li>
+
+        <li><a href="/detect"><i class="fas fa-search"></i> Detect Anomalies</a></li>
+
+        <li><a href="/results"><i class="fas fa-chart-line"></i> Results</a></li>
+
+        <li class="active">
+            <a href="/reports"><i class="fas fa-file-pdf"></i> Reports</a>
+        </li>
+
+    </ul>
+
+</div>
+
+<div class="main-content">
+
+<h1>Reports & Exports</h1>
+
+<div class="report-card">
+
+    <div class="report-item">
+
+        <i class="fas fa-file-csv"></i>
+
+        <h2>Download Results CSV</h2>
+
+        <a href="/download_csv" class="download-btn">
+            Download CSV
+        </a>
+
+    </div>
+
+    <div class="report-item">
+
+        <i class="fas fa-file-pdf"></i>
+
+        <h2>Download PDF Report</h2>
+
+        <a href="/download_report" class="download-btn">
+            Download PDF
+        </a>
+
+    </div>
+
+    <div class="report-item">
+
+        <i class="fas fa-print"></i>
+
+        <h2>Print Report</h2>
+
+        <button onclick="window.print()">
+        Print
+        </button>
+
+    </div>
+
+</div>
+
+</div>
+
+</body>
+
+</html>

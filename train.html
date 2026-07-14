@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SmartDetect - Train Model</title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/train.css') }}">
+
+</head>
+
+<body>
+
+<!-- Sidebar -->
+
+<div class="sidebar">
+
+    <div class="logo">
+
+        <i class="fas fa-shield-alt"></i>
+
+        <h2>SmartDetect</h2>
+
+        <p>AI Monitoring</p>
+
+    </div>
+
+    <ul>
+
+        <li>
+            <a href="/dashboard"><i class="fas fa-home"></i> Dashboard</a>
+        </li>
+
+        <li>
+            <a href="/upload"><i class="fas fa-upload"></i> Upload Dataset</a>
+        </li>
+
+        <li class="active">
+            <a href="/train"><i class="fas fa-brain"></i> Train Model</a>
+        </li>
+
+        <li>
+            <a href="/detect"><i class="fas fa-search"></i> Detect Anomalies</a>
+        </li>
+
+        <li>
+            <a href="/results"><i class="fas fa-chart-line"></i> Results</a>
+        </li>
+
+        <li>
+            <a href="/reports"><i class="fas fa-file-alt"></i> Reports</a>
+        </li>
+
+    </ul>
+
+</div>
+
+<!-- Main Content -->
+
+<div class="main-content">
+
+    <div class="train-card">
+
+        <i class="fas fa-brain brain-icon"></i>
+
+        <h1>Train Deep Autoencoder</h1>
+
+        <p>Configure and train the AI model using the uploaded dataset.</p>
+
+        <div class="model-info">
+
+            <div class="info-box">
+                <h3>Dataset</h3>
+                <p>Uploaded Successfully ✅</p>
+            </div>
+
+            <div class="info-box">
+                <h3>Epochs</h3>
+                <p>60</p>
+            </div>
+
+            <div class="info-box">
+                <h3>Batch Size</h3>
+                <p>64</p>
+            </div>
+
+            <div class="info-box">
+                <h3>Learning Rate</h3>
+                <p>0.001</p>
+            </div>
+
+        </div>
+
+        <form action="/start_training" method="POST">
+
+            <button type="submit">
+
+                🚀 Start Training
+
+            </button>
+
+        </form>
+{% if success %}
+
+<div class="success-message">
+
+    ✅ {{ success }}
+
+</div>
+
+{% endif %}
+
+{% if error %}
+
+<div class="error-message">
+
+    ❌ {{ error }}
+
+</div>
+
+{% endif %}
+    <div class="progress-section">
+
+        <h3>Training Progress</h3>
+
+        <div class="progress-bar">
+
+        <div class="progress-fill" id="progressFill"></div>
+
+    </div>
+
+    <p id="progressText">
+
+        {% if success %}
+            ✅ {{ success }}
+        {% elif error %}
+            ❌ {{ error }}
+        {% else %}
+            Waiting to start training...
+        {% endif %}
+
+    </p>
+
+    </div>
+
+</div>
+<script src="{{ url_for('static', filename='js/train.js') }}"></script>
+</body>
+</html>
