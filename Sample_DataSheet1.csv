@@ -1,0 +1,11 @@
+Temperature (°C),Reconstruction Error,Prediction
+24.5,0.0008,Normal
+25.1,0.0011,Normal
+24.8,0.0007,Normal
+25.3,0.001,Normal
+24.9,0.0009,Normal
+26,0.0013,Normal
+58.7,0.1254,Anomaly
+25.2,0.001,Normal
+8.4,0.0978,Anomaly
+24.7,0.0008,Normal
