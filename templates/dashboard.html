@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SmartDetect | AI Dashboard</title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+</head>
+
+<body>
+
+<!-- ================= SIDEBAR ================= -->
+
+<aside class="sidebar">
+
+    <div class="brand">
+
+        <div class="brand-icon">
+            <i class="fas fa-shield-halved"></i>
+        </div>
+
+        <div>
+            <h2>SmartDetect</h2>
+            <span>AI MONITORING</span>
+        </div>
+
+    </div>
+
+    <nav class="navigation">
+
+        <p class="nav-title">MAIN MENU</p>
+
+        <a href="/dashboard" class="nav-item active">
+            <i class="fas fa-grid-2"></i>
+            <span>Dashboard</span>
+        </a>
+
+        <a href="/upload" class="nav-item">
+            <i class="fas fa-cloud-arrow-up"></i>
+            <span>Upload Dataset</span>
+        </a>
+
+        <a href="/train" class="nav-item">
+            <i class="fas fa-brain"></i>
+            <span>Train Model</span>
+        </a>
+
+        <a href="/detect" class="nav-item">
+            <i class="fas fa-magnifying-glass-chart"></i>
+            <span>Detect Anomalies</span>
+        </a>
+
+        <p class="nav-title">ANALYTICS</p>
+
+        <a href="/results" class="nav-item">
+            <i class="fas fa-chart-line"></i>
+            <span>Results</span>
+        </a>
+
+        <a href="/reports" class="nav-item">
+            <i class="fas fa-file-lines"></i>
+            <span>Reports</span>
+        </a>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+
+        <div class="system-mini-status">
+
+            <span class="status-dot"></span>
+
+            <div>
+                <strong>System Online</strong>
+                <small>AI Engine Active</small>
+            </div>
+
+        </div>
+
+        <a href="/logout" class="logout-btn">
+
+            <i class="fas fa-right-from-bracket"></i>
+
+            Logout
+
+        </a>
+
+    </div>
+
+</aside>
+
+
+<!-- ================= MAIN CONTENT ================= -->
+
+<main class="main-content">
+
+
+    <!-- HEADER -->
+
+    <header class="topbar">
+
+        <div class="page-heading">
+
+            <h1>Dashboard</h1>
+
+            <p>AI-powered anomaly detection overview</p>
+
+        </div>
+
+
+        <div class="topbar-right">
+
+            <button class="notification-btn">
+
+                <i class="fas fa-bell"></i>
+
+                <span></span>
+
+            </button>
+
+
+            <div class="user-profile">
+
+                <div class="avatar">
+
+                    {{ full_name[0] if full_name else "U" }}
+
+                </div>
+
+                <div class="user-details">
+
+                    <strong>{{ full_name }}</strong>
+
+                    <small>Administrator</small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- WELCOME -->
+
+    <section class="welcome-section">
+
+        <div>
+
+            <h2>Good to see you, {{ full_name }} 👋</h2>
+
+            <p>
+
+                Monitor your datasets, model performance,
+
+                and anomaly detection results.
+
+            </p>
+
+        </div>
+
+        <div class="dataset-badge">
+
+            <i class="fas fa-database"></i>
+
+            {{ session.get("dataset_name", "No Dataset Uploaded") }}
+
+        </div>
+
+    </section>
+
+
+    <!-- KPI CARDS -->
+
+    <section class="kpi-grid">
+
+
+        <div class="kpi-card">
+
+            <div class="kpi-icon blue">
+
+                <i class="fas fa-database"></i>
+
+            </div>
+
+            <div>
+
+                <span>Total Records</span>
+
+                <h2>
+                    {{ results.total_records if results else "--" }}
+                </h2>
+
+            </div>
+
+        </div>
+
+
+        <div class="kpi-card">
+
+            <div class="kpi-icon green">
+
+                <i class="fas fa-circle-check"></i>
+
+            </div>
+
+            <div>
+
+                <span>Normal Records</span>
+
+                <h2>
+                    {{ results.normal_records if results else "--" }}
+                </h2>
+
+            </div>
+
+        </div>
+
+
+        <div class="kpi-card">
+
+            <div class="kpi-icon red">
+
+                <i class="fas fa-triangle-exclamation"></i>
+
+            </div>
+
+            <div>
+
+                <span>Anomalies Detected</span>
+
+                <h2>
+                    {{ results.anomaly_records if results else "--" }}
+                </h2>
+
+            </div>
+
+        </div>
+
+
+        <div class="kpi-card">
+
+            <div class="kpi-icon purple">
+
+                <i class="fas fa-bullseye"></i>
+
+            </div>
+
+            <div>
+
+                <span>Training Loss</span>
+
+                <h2>
+
+                    {% if training %}
+
+                        {{ "%.4f"|format(training.training_loss) }}
+
+                    {% else %}
+
+                        --
+
+                    {% endif %}
+
+                </h2>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- MAIN ANALYTICS GRID -->
+
+    <section class="analytics-grid">
+
+
+        <!-- RECONSTRUCTION ERROR -->
+
+        <div class="panel reconstruction-panel">
+
+            <div class="panel-header">
+
+                <div>
+
+                    <h3>Reconstruction Error Analysis</h3>
+
+                    <p>AI model anomaly scoring</p>
+
+                </div>
+
+                <span class="panel-badge">
+
+                    <i class="fas fa-chart-line"></i>
+
+                    LIVE MODEL DATA
+
+                </span>
+
+            </div>
+
+            <img src="/graphs/reconstruction_error.png"
+                 alt="Reconstruction Error Analysis">
+
+        </div>
+
+
+        <!-- ANOMALY DISTRIBUTION -->
+
+        <div class="panel distribution-panel">
+
+            <div class="panel-header">
+
+                <div>
+
+                    <h3>Anomaly Distribution</h3>
+
+                    <p>Normal vs detected anomalies</p>
+
+                </div>
+
+            </div>
+
+            <img src="/graphs/anomaly_pie.png"
+                 alt="Anomaly Distribution">
+
+        </div>
+
+
+        <!-- TRAINING LOSS -->
+
+        <div class="panel training-panel">
+
+            <div class="panel-header">
+
+                <div>
+
+                    <h3>Model Training Performance</h3>
+
+                    <p>Training and validation loss</p>
+
+                </div>
+
+            </div>
+
+            <img src="/graphs/loss_curve.png"
+                 alt="Training Loss Curve">
+
+        </div>
+
+
+        <!-- MODEL STATUS -->
+
+        <div class="panel status-panel">
+
+            <div class="panel-header">
+
+                <div>
+
+                    <h3>AI Model Status</h3>
+
+                    <p>Current system information</p>
+
+                </div>
+
+                <span class="online-badge">
+
+                    <span></span>
+
+                    ONLINE
+
+                </span>
+
+            </div>
+
+
+            <div class="status-content">
+
+                <div class="status-row">
+
+                    <span>Model Status</span>
+
+                    <strong>
+
+                        {{ training.model_status
+                           if training
+                           else "Not Trained" }}
+
+                    </strong>
+
+                </div>
+
+
+                <div class="status-row">
+
+                    <span>Last Training</span>
+
+                    <strong>
+
+                        {{ training.trained_on
+                           if training
+                           else "--" }}
+
+                    </strong>
+
+                </div>
+
+
+                <div class="status-row">
+
+                    <span>Dataset Rows</span>
+
+                    <strong>
+
+                        {{ training.dataset_rows
+                           if training
+                           else "--" }}
+
+                    </strong>
+
+                </div>
+
+
+                <div class="status-row">
+
+                    <span>Dataset Features</span>
+
+                    <strong>
+
+                        {{ training.dataset_columns
+                           if training
+                           else "--" }}
+
+                    </strong>
+
+                </div>
+
+
+                <div class="status-row">
+
+                    <span>Detection Threshold</span>
+
+                    <strong>
+
+                        {% if results %}
+
+                            {{ "%.6f"|format(results.threshold) }}
+
+                        {% else %}
+
+                            --
+
+                        {% endif %}
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- BOTTOM SUMMARY -->
+
+    <section class="bottom-grid">
+
+
+        <div class="activity-panel">
+
+            <div class="panel-header">
+
+                <h3>Recent Activity</h3>
+
+            </div>
+
+            <div class="activity-list">
+
+                <div class="activity-item">
+
+                    <span class="activity-icon blue">
+                        <i class="fas fa-upload"></i>
+                    </span>
+
+                    <div>
+
+                        <strong>Dataset Uploaded</strong>
+
+                        <small>
+                            {{ session.get("dataset_name",
+                            "No dataset uploaded") }}
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <div class="activity-item">
+
+                    <span class="activity-icon purple">
+                        <i class="fas fa-brain"></i>
+                    </span>
+
+                    <div>
+
+                        <strong>Model Training</strong>
+
+                        <small>
+
+                            {{ training.model_status
+                               if training
+                               else "Not trained yet" }}
+
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <div class="activity-item">
+
+                    <span class="activity-icon red">
+                        <i class="fas fa-triangle-exclamation"></i>
+                    </span>
+
+                    <div>
+
+                        <strong>Anomaly Detection</strong>
+
+                        <small>
+
+                            {{ results.anomaly_records
+                               if results
+                               else 0 }}
+
+                            anomalies detected
+
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="health-panel">
+
+            <div class="panel-header">
+
+                <h3>AI Health Score</h3>
+
+            </div>
+
+            <div class="health-score">
+
+                <div class="score-circle">
+
+                    <strong>
+
+                        {% if results
+                              and results.total_records > 0 %}
+
+                            {{ ((results.normal_records /
+                                results.total_records) * 100)
+                                |round(1) }}%
+
+                        {% else %}
+
+                            --
+
+                        {% endif %}
+
+                    </strong>
+
+                    <span>Normal Data</span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+
+</html>

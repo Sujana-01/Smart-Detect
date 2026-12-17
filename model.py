@@ -60,7 +60,7 @@ class DeepAutoencoder:
 
         return self.model.predict(X)
 
-    def save(self, folder="saved_model"):
+    def save(self, folder="models"):
 
         os.makedirs(folder, exist_ok=True)
 
@@ -69,7 +69,7 @@ class DeepAutoencoder:
         )
 
     @staticmethod
-    def load(folder="saved_model"):
+    def load(folder="models"):
 
         model = load_model(
             os.path.join(folder, "autoencoder.keras")

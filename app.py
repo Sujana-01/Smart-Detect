@@ -1,23 +1,23 @@
 import json
 import os
 
-from csv_export import export_results_csv
+from flask import (
+    Flask,
+    render_template,
+    request,
+    redirect,
+    url_for,
+    session,
+    send_file,
+    send_from_directory
+)
 
-from report_generator import generate_report
-from flask import send_file
+from werkzeug.security import (
+    generate_password_hash,
+    check_password_hash
+)
 
-from predict import detect_anomalies
-
-import os
-from train_model import train_ai
-
-import os
 from werkzeug.utils import secure_filename
-
-from flask import send_from_directory
-
-from flask import Flask, render_template, request, redirect, url_for, session
-from werkzeug.security import generate_password_hash, check_password_hash
 
 from database import (
     create_database,
@@ -25,12 +25,23 @@ from database import (
     get_user
 )
 
+from train_model import train_ai
+from predict import detect_anomalies
+from report_generator import generate_report
+from csv_export import export_results_csv
+
 app = Flask(__name__)
 
 app.secret_key = "***REMOVED***"
 
 UPLOAD_FOLDER = "uploads"
+
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
+
+os.makedirs(
+    UPLOAD_FOLDER,
+    exist_ok=True
+)
 
 create_database()
 
@@ -105,24 +116,69 @@ def dashboard():
 
     results = None
     training = None
+    training_history = None
 
-    # Load detection results
+    # ==========================================
+    # LOAD DETECTION RESULTS
+    # ==========================================
+
     if os.path.exists("results/results.json"):
 
-        with open("results/results.json", "r") as file:
+        with open(
+            "results/results.json",
+            "r"
+        ) as file:
+
             results = json.load(file)
 
-    # Load training information
-    if os.path.exists("results/training_info.json"):
+    # ==========================================
+    # LOAD TRAINING INFORMATION
+    # ==========================================
 
-        with open("results/training_info.json", "r") as file:
+    if os.path.exists(
+        "results/training_info.json"
+    ):
+
+        with open(
+            "results/training_info.json",
+            "r"
+        ) as file:
+
             training = json.load(file)
 
+    # ==========================================
+    # LOAD COMPLETE TRAINING HISTORY
+    # ==========================================
+
+    if os.path.exists(
+        "results/training_history.json"
+    ):
+
+        with open(
+            "results/training_history.json",
+            "r"
+        ) as file:
+
+            training_history = json.load(file)
+
+    # ==========================================
+    # RENDER DASHBOARD
+    # ==========================================
+
     return render_template(
+
         "dashboard.html",
-        full_name=session.get("full_name"),
+
+        full_name=session.get(
+            "full_name"
+        ),
+
         results=results,
-        training=training
+
+        training=training,
+
+        training_history=training_history
+
     )
 
 @app.route("/upload", methods=["GET", "POST"])
@@ -180,12 +236,9 @@ def start_training():
 
     upload_folder = app.config["UPLOAD_FOLDER"]
 
-    csv_files = [
-        file for file in os.listdir(upload_folder)
-        if file.endswith(".csv")
-    ]
+    dataset_name = session.get("dataset_name")
 
-    if not csv_files:
+    if not dataset_name:
         return render_template(
             "train.html",
             error="No dataset uploaded!"
@@ -193,8 +246,14 @@ def start_training():
 
     csv_path = os.path.join(
         upload_folder,
-        csv_files[0]
+        dataset_name
     )
+
+    if not os.path.exists(csv_path):
+        return render_template(
+            "train.html",
+            error="Uploaded dataset not found!"
+        )
 
     try:
 
@@ -211,50 +270,111 @@ def start_training():
             "train.html",
             error=str(e)
         )
+
 @app.route("/detect", methods=["GET", "POST"])
 def detect():
 
     if "username" not in session:
         return redirect(url_for("login"))
 
+    # --------------------------------
+    # Load training information
+    # --------------------------------
+
+    training = None
+
+    if os.path.exists("results/training_info.json"):
+
+        with open("results/training_info.json", "r") as file:
+            training = json.load(file)
+
+
+    # --------------------------------
+    # POST → START DETECTION
+    # --------------------------------
+
     if request.method == "POST":
 
         upload_folder = app.config["UPLOAD_FOLDER"]
 
-        csv_files = [
-            file for file in os.listdir(upload_folder)
-            if file.endswith(".csv")
-        ]
+        # Use the exact dataset uploaded by the user
+        dataset_name = session.get("dataset_name")
 
-        if not csv_files:
+
+        if not dataset_name:
 
             return render_template(
                 "detect.html",
+
+                training=training,
+
                 error="No dataset uploaded!"
             )
 
+
         csv_path = os.path.join(
             upload_folder,
-            csv_files[0]
+            dataset_name
         )
 
-        try:
 
-            results = detect_anomalies(csv_path)
+        # Verify the actual file exists
 
-            return render_template(
-    "detect.html",
-    results=results,
-    success=True
-)
-        except Exception as e:
+        if not os.path.exists(csv_path):
 
             return render_template(
                 "detect.html",
-                error=str(e)
+
+                training=training,
+
+                error="Uploaded dataset file was not found."
             )
 
-    return render_template("detect.html")
+
+        try:
+
+            # Run the actual AI anomaly detection
+
+            results = detect_anomalies(csv_path)
+
+
+            return render_template(
+
+                "detect.html",
+
+                training=training,
+
+                results=results,
+
+                success=True
+
+            )
+
+
+        except Exception as e:
+
+            return render_template(
+
+                "detect.html",
+
+                training=training,
+
+                error=str(e)
+
+            )
+
+
+    # --------------------------------
+    # GET → DISPLAY DETECTION PAGE
+    # --------------------------------
+
+    return render_template(
+
+        "detect.html",
+
+        training=training
+
+    )
 
 @app.route("/results")
 def results():
@@ -287,7 +407,32 @@ def reports():
     if "username" not in session:
         return redirect(url_for("login"))
 
-    return render_template("reports.html")
+    results = None
+    training = None
+
+    if os.path.exists("results/results.json"):
+
+        with open("results/results.json", "r") as file:
+
+            results = json.load(file)
+
+
+    if os.path.exists("results/training_info.json"):
+
+        with open("results/training_info.json", "r") as file:
+
+            training = json.load(file)
+
+
+    return render_template(
+
+        "reports.html",
+
+        results=results,
+
+        training=training
+
+    )
 
 @app.route("/graphs/<filename>")
 def graphs(filename):

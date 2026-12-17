@@ -1,0 +1,27 @@
+
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Databases and private data
+*.db
+*.sqlite3
+uploads/*
+
+# Trained model artifacts
+*.keras
+*.h5
+*.pkl
+
+# Generated outputs
+graphs/*
+results/*
+reports/*
+
+# Environment secrets
+.env
+.env.*
+
+# Editor files
+.vscode/

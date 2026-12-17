@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SmartDetect | Results</title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/results.css') }}">
+
+</head>
+
+<body>
+
+<!-- ================= SIDEBAR ================= -->
+
+<aside class="sidebar">
+
+    <div class="brand">
+
+        <div class="brand-icon">
+
+            <i class="fas fa-shield-halved"></i>
+
+        </div>
+
+        <div>
+
+            <h2>SmartDetect</h2>
+
+            <span>AI MONITORING</span>
+
+        </div>
+
+    </div>
+
+
+    <nav class="navigation">
+
+        <p class="nav-title">MAIN MENU</p>
+
+        <a href="/dashboard" class="nav-item">
+
+            <i class="fas fa-table-columns"></i>
+
+            <span>Dashboard</span>
+
+        </a>
+
+        <a href="/upload" class="nav-item">
+
+            <i class="fas fa-cloud-arrow-up"></i>
+
+            <span>Upload Dataset</span>
+
+        </a>
+
+        <a href="/train" class="nav-item">
+
+            <i class="fas fa-brain"></i>
+
+            <span>Train Model</span>
+
+        </a>
+
+        <a href="/detect" class="nav-item">
+
+            <i class="fas fa-magnifying-glass-chart"></i>
+
+            <span>Detect Anomalies</span>
+
+        </a>
+
+
+        <p class="nav-title">ANALYTICS</p>
+
+        <a href="/results" class="nav-item active">
+
+            <i class="fas fa-chart-line"></i>
+
+            <span>Results</span>
+
+        </a>
+
+        <a href="/reports" class="nav-item">
+
+            <i class="fas fa-file-lines"></i>
+
+            <span>Reports</span>
+
+        </a>
+
+    </nav>
+
+
+    <div class="sidebar-bottom">
+
+        <div class="system-mini-status">
+
+            <span class="status-dot"></span>
+
+            <div>
+
+                <strong>System Online</strong>
+
+                <small>AI Engine Active</small>
+
+            </div>
+
+        </div>
+
+
+        <a href="/logout" class="logout-btn">
+
+            <i class="fas fa-right-from-bracket"></i>
+
+            Logout
+
+        </a>
+
+    </div>
+
+</aside>
+
+
+<!-- ================= MAIN CONTENT ================= -->
+
+<main class="main-content">
+
+
+    <!-- TOPBAR -->
+
+    <header class="topbar">
+
+        <div class="page-heading">
+
+            <h1>Detection Results</h1>
+
+            <p>AI-generated anomaly analysis from your dataset</p>
+
+        </div>
+
+
+        <div class="topbar-right">
+
+            <button class="notification-btn">
+
+                <i class="fas fa-bell"></i>
+
+                <span></span>
+
+            </button>
+
+
+            <div class="user-profile">
+
+                <div class="avatar">
+
+                    {{ full_name[0] if full_name else "U" }}
+
+                </div>
+
+
+                <div class="user-details">
+
+                    <strong>{{ full_name }}</strong>
+
+                    <small>Administrator</small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    {% if results and results.total_records > 0 %}
+
+
+    <!-- ================= SUMMARY CARDS ================= -->
+
+    <section class="summary-grid">
+
+
+        <div class="summary-card">
+
+            <div class="summary-icon blue">
+
+                <i class="fas fa-database"></i>
+
+            </div>
+
+            <div>
+
+                <span>Total Records</span>
+
+                <strong>
+
+                    {{ results.total_records }}
+
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <div class="summary-icon green">
+
+                <i class="fas fa-circle-check"></i>
+
+            </div>
+
+            <div>
+
+                <span>Normal Records</span>
+
+                <strong>
+
+                    {{ results.normal_records }}
+
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <div class="summary-icon red">
+
+                <i class="fas fa-triangle-exclamation"></i>
+
+            </div>
+
+            <div>
+
+                <span>Anomalies Detected</span>
+
+                <strong>
+
+                    {{ results.anomaly_records }}
+
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <div class="summary-icon purple">
+
+                <i class="fas fa-sliders"></i>
+
+            </div>
+
+            <div>
+
+                <span>Detection Threshold</span>
+
+                <strong>
+
+                    {{ "%.4f"|format(results.threshold) }}
+
+                </strong>
+
+            </div>
+
+        </div>
+
+
+    </section>
+
+
+    <!-- ================= CHARTS ================= -->
+
+    <section class="charts-grid">
+
+
+        <div class="chart-card large">
+
+            <div class="chart-header">
+
+                <div>
+
+                    <h2>Reconstruction Error Analysis</h2>
+
+                    <p>
+
+                        Records above the threshold are classified as anomalies.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <img src="/graphs/reconstruction_error.png"
+
+                 alt="Reconstruction Error Graph">
+
+        </div>
+
+
+        <div class="chart-card">
+
+            <div class="chart-header">
+
+                <div>
+
+                    <h2>Detection Distribution</h2>
+
+                    <p>Normal vs anomalous records</p>
+
+                </div>
+
+            </div>
+
+
+            <img src="/graphs/anomaly_pie.png"
+
+                 alt="Anomaly Distribution">
+
+        </div>
+
+
+    </section>
+
+
+    <!-- ================= DETECTION INFORMATION ================= -->
+
+    <section class="analysis-card">
+
+
+        <div class="analysis-header">
+
+            <div>
+
+                <h2>AI Analysis Summary</h2>
+
+                <p>
+
+                    Statistical summary generated from the anomaly detection model.
+
+                </p>
+
+            </div>
+
+
+            <div class="analysis-status">
+
+                <span></span>
+
+                Analysis Complete
+
+            </div>
+
+        </div>
+
+
+        <div class="analysis-grid">
+
+
+            <div class="analysis-item">
+
+                <span>Anomaly Percentage</span>
+
+                <strong>
+
+                    {{
+
+                    ((results.anomaly_records /
+
+                    results.total_records) * 100)
+
+                    |round(2)
+
+                    }}%
+
+                </strong>
+
+            </div>
+
+
+            <div class="analysis-item">
+
+                <span>Normal Percentage</span>
+
+                <strong>
+
+                    {{
+
+                    ((results.normal_records /
+
+                    results.total_records) * 100)
+
+                    |round(2)
+
+                    }}%
+
+                </strong>
+
+            </div>
+
+
+            <div class="analysis-item">
+
+                <span>Highest Reconstruction Error</span>
+
+                <strong>
+
+                    {{ "%.4f"|format(results.errors|max) }}
+
+                </strong>
+
+            </div>
+
+
+            <div class="analysis-item">
+
+                <span>Lowest Reconstruction Error</span>
+
+                <strong>
+
+                    {{ "%.4f"|format(results.errors|min) }}
+
+                </strong>
+
+            </div>
+
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= ANOMALY TABLE ================= -->
+
+    <section class="table-card">
+
+
+        <div class="table-header">
+
+            <div>
+
+                <h2>Detected Anomaly Records</h2>
+
+                <p>
+
+                    Records classified as anomalous by the AI model.
+
+                </p>
+
+            </div>
+
+
+            <a href="/download_csv"
+
+               class="download-btn">
+
+                <i class="fas fa-download"></i>
+
+                Download CSV
+
+            </a>
+
+        </div>
+
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>Record Index</th>
+
+                        <th>Reconstruction Error</th>
+
+                        <th>Threshold</th>
+
+                        <th>Status</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for i in range(results.total_records) %}
+
+                        {% if results.predictions[i] %}
+
+                        <tr>
+
+                            <td>#{{ i + 1 }}</td>
+
+                            <td>
+
+                                {{ "%.6f"|format(results.errors[i]) }}
+
+                            </td>
+
+                            <td>
+
+                                {{ "%.6f"|format(results.threshold) }}
+
+                            </td>
+
+                            <td>
+
+                                <span class="anomaly-badge">
+
+                                    <i class="fas fa-triangle-exclamation"></i>
+
+                                    Anomaly
+
+                                </span>
+
+                            </td>
+
+                        </tr>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    {% else %}
+
+
+    <!-- ================= EMPTY STATE ================= -->
+
+    <section class="empty-state">
+
+        <div class="empty-icon">
+
+            <i class="fas fa-chart-line"></i>
+
+        </div>
+
+
+        <h2>No Detection Results Available</h2>
+
+
+        <p>
+
+            Upload a dataset, train the AI model, and run anomaly detection
+
+            to view your results here.
+
+        </p>
+
+
+        <a href="/detect" class="primary-btn">
+
+            Go to Detection
+
+        </a>
+
+    </section>
+
+
+    {% endif %}
+
+
+</main>
+
+</body>
+
+</html>

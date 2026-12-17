@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SmartDetect | Reports</title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/reports.css') }}">
+
+</head>
+
+<body>
+
+<!-- ================= SIDEBAR ================= -->
+
+<aside class="sidebar">
+
+    <div class="brand">
+
+        <div class="brand-icon">
+
+            <i class="fas fa-shield-halved"></i>
+
+        </div>
+
+        <div>
+
+            <h2>SmartDetect</h2>
+
+            <span>AI MONITORING</span>
+
+        </div>
+
+    </div>
+
+
+    <nav class="navigation">
+
+        <p class="nav-title">MAIN MENU</p>
+
+        <a href="/dashboard" class="nav-item">
+
+            <i class="fas fa-table-columns"></i>
+
+            <span>Dashboard</span>
+
+        </a>
+
+        <a href="/upload" class="nav-item">
+
+            <i class="fas fa-cloud-arrow-up"></i>
+
+            <span>Upload Dataset</span>
+
+        </a>
+
+        <a href="/train" class="nav-item">
+
+            <i class="fas fa-brain"></i>
+
+            <span>Train Model</span>
+
+        </a>
+
+        <a href="/detect" class="nav-item">
+
+            <i class="fas fa-magnifying-glass-chart"></i>
+
+            <span>Detect Anomalies</span>
+
+        </a>
+
+
+        <p class="nav-title">ANALYTICS</p>
+
+        <a href="/results" class="nav-item">
+
+            <i class="fas fa-chart-line"></i>
+
+            <span>Results</span>
+
+        </a>
+
+        <a href="/reports" class="nav-item active">
+
+            <i class="fas fa-file-lines"></i>
+
+            <span>Reports</span>
+
+        </a>
+
+    </nav>
+
+
+    <div class="sidebar-bottom">
+
+        <div class="system-mini-status">
+
+            <span class="status-dot"></span>
+
+            <div>
+
+                <strong>System Online</strong>
+
+                <small>AI Engine Active</small>
+
+            </div>
+
+        </div>
+
+
+        <a href="/logout" class="logout-btn">
+
+            <i class="fas fa-right-from-bracket"></i>
+
+            Logout
+
+        </a>
+
+    </div>
+
+</aside>
+
+
+<!-- ================= MAIN CONTENT ================= -->
+
+<main class="main-content">
+
+
+    <!-- TOPBAR -->
+
+    <header class="topbar">
+
+        <div class="page-heading">
+
+            <h1>Reports & Export</h1>
+
+            <p>Generate and download AI anomaly detection reports</p>
+
+        </div>
+
+
+        <div class="topbar-right">
+
+            <button class="notification-btn">
+
+                <i class="fas fa-bell"></i>
+
+                <span></span>
+
+            </button>
+
+
+            <div class="user-profile">
+
+                <div class="avatar">
+
+                    {{ full_name[0] if full_name else "U" }}
+
+                </div>
+
+
+                <div class="user-details">
+
+                    <strong>{{ full_name }}</strong>
+
+                    <small>Administrator</small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    {% if results and results.total_records > 0 %}
+
+
+    <!-- ================= REPORT OVERVIEW ================= -->
+
+    <section class="report-overview">
+
+        <div class="overview-content">
+
+            <div class="report-icon">
+
+                <i class="fas fa-file-shield"></i>
+
+            </div>
+
+            <div>
+
+                <h2>AI Anomaly Detection Report</h2>
+
+                <p>
+
+                    Your complete dataset analysis has been processed
+
+                    successfully by the Deep Autoencoder model.
+
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="report-status">
+
+            <span></span>
+
+            Analysis Complete
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= SUMMARY ================= -->
+
+    <section class="summary-grid">
+
+
+        <div class="summary-card">
+
+            <div class="summary-icon blue">
+
+                <i class="fas fa-database"></i>
+
+            </div>
+
+            <div>
+
+                <span>Total Records</span>
+
+                <strong>
+
+                    {{ results.total_records }}
+
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <div class="summary-icon green">
+
+                <i class="fas fa-circle-check"></i>
+
+            </div>
+
+            <div>
+
+                <span>Normal Records</span>
+
+                <strong>
+
+                    {{ results.normal_records }}
+
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <div class="summary-icon red">
+
+                <i class="fas fa-triangle-exclamation"></i>
+
+            </div>
+
+            <div>
+
+                <span>Anomalies Detected</span>
+
+                <strong>
+
+                    {{ results.anomaly_records }}
+
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <div class="summary-icon purple">
+
+                <i class="fas fa-percent"></i>
+
+            </div>
+
+            <div>
+
+                <span>Anomaly Rate</span>
+
+                <strong>
+
+                    {{
+
+                    ((results.anomaly_records /
+
+                    results.total_records) * 100)
+
+                    |round(2)
+
+                    }}%
+
+                </strong>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= DOWNLOAD SECTION ================= -->
+
+    <section class="download-section">
+
+
+        <div class="section-heading">
+
+            <h2>Export Your Analysis</h2>
+
+            <p>
+
+                Download your AI-generated results for documentation,
+
+                reporting, and further analysis.
+
+            </p>
+
+        </div>
+
+
+        <div class="download-grid">
+
+
+            <!-- PDF -->
+
+            <div class="download-card pdf-card">
+
+                <div class="download-card-icon">
+
+                    <i class="fas fa-file-pdf"></i>
+
+                </div>
+
+
+                <div class="download-card-content">
+
+                    <h3>Complete PDF Report</h3>
+
+                    <p>
+
+                        Includes training information, detection statistics,
+
+                        anomaly analysis, and generated graphs.
+
+                    </p>
+
+
+                    <a href="/download_report"
+
+                       class="download-button pdf-button">
+
+                        <i class="fas fa-download"></i>
+
+                        Download PDF Report
+
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <!-- CSV -->
+
+            <div class="download-card csv-card">
+
+                <div class="download-card-icon">
+
+                    <i class="fas fa-file-csv"></i>
+
+                </div>
+
+
+                <div class="download-card-content">
+
+                    <h3>Detection Results CSV</h3>
+
+                    <p>
+
+                        Export reconstruction errors, prediction results,
+
+                        and anomaly classifications for every record.
+
+                    </p>
+
+
+                    <a href="/download_csv"
+
+                       class="download-button csv-button">
+
+                        <i class="fas fa-download"></i>
+
+                        Download CSV Results
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= REPORT CONTENT ================= -->
+
+    <section class="report-details">
+
+
+        <div class="details-header">
+
+            <div>
+
+                <h2>Report Contents</h2>
+
+                <p>Information included in your generated report</p>
+
+            </div>
+
+        </div>
+
+
+        <div class="contents-grid">
+
+            <div class="content-item">
+
+                <i class="fas fa-brain"></i>
+
+                <div>
+
+                    <strong>Model Information</strong>
+
+                    <span>
+
+                        Deep Autoencoder architecture and training details
+
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <div class="content-item">
+
+                <i class="fas fa-chart-line"></i>
+
+                <div>
+
+                    <strong>Training Performance</strong>
+
+                    <span>
+
+                        Training and validation loss analysis
+
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <div class="content-item">
+
+                <i class="fas fa-magnifying-glass-chart"></i>
+
+                <div>
+
+                    <strong>Anomaly Detection</strong>
+
+                    <span>
+
+                        Reconstruction errors and detection threshold
+
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <div class="content-item">
+
+                <i class="fas fa-chart-pie"></i>
+
+                <div>
+
+                    <strong>Visual Analysis</strong>
+
+                    <span>
+
+                        Reconstruction error and anomaly distribution charts
+
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    {% else %}
+
+
+    <!-- ================= EMPTY STATE ================= -->
+
+    <section class="empty-state">
+
+        <div class="empty-icon">
+
+            <i class="fas fa-file-circle-xmark"></i>
+
+        </div>
+
+
+        <h2>No Report Available</h2>
+
+
+        <p>
+
+            Complete the Upload → Train → Detect workflow
+
+            before generating your report.
+
+        </p>
+
+
+        <a href="/detect" class="primary-btn">
+
+            Go to Detection
+
+        </a>
+
+    </section>
+
+
+    {% endif %}
+
+
+</main>
+
+</body>
+
+</html>

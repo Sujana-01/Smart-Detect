@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SmartDetect | Upload Dataset</title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/upload.css') }}">
+
+</head>
+
+<body>
+
+<!-- ================= SIDEBAR ================= -->
+
+<aside class="sidebar">
+
+    <div class="brand">
+
+        <div class="brand-icon">
+
+            <i class="fas fa-shield-halved"></i>
+
+        </div>
+
+        <div>
+
+            <h2>SmartDetect</h2>
+
+            <span>AI MONITORING</span>
+
+        </div>
+
+    </div>
+
+
+    <nav class="navigation">
+
+        <p class="nav-title">MAIN MENU</p>
+
+        <a href="/dashboard" class="nav-item">
+
+            <i class="fas fa-table-columns"></i>
+
+            <span>Dashboard</span>
+
+        </a>
+
+        <a href="/upload" class="nav-item active">
+
+            <i class="fas fa-cloud-arrow-up"></i>
+
+            <span>Upload Dataset</span>
+
+        </a>
+
+        <a href="/train" class="nav-item">
+
+            <i class="fas fa-brain"></i>
+
+            <span>Train Model</span>
+
+        </a>
+
+        <a href="/detect" class="nav-item">
+
+            <i class="fas fa-magnifying-glass-chart"></i>
+
+            <span>Detect Anomalies</span>
+
+        </a>
+
+        <p class="nav-title">ANALYTICS</p>
+
+        <a href="/results" class="nav-item">
+
+            <i class="fas fa-chart-line"></i>
+
+            <span>Results</span>
+
+        </a>
+
+        <a href="/reports" class="nav-item">
+
+            <i class="fas fa-file-lines"></i>
+
+            <span>Reports</span>
+
+        </a>
+
+    </nav>
+
+
+    <div class="sidebar-bottom">
+
+        <div class="system-mini-status">
+
+            <span class="status-dot"></span>
+
+            <div>
+
+                <strong>System Online</strong>
+
+                <small>AI Engine Active</small>
+
+            </div>
+
+        </div>
+
+        <a href="/logout" class="logout-btn">
+
+            <i class="fas fa-right-from-bracket"></i>
+
+            Logout
+
+        </a>
+
+    </div>
+
+</aside>
+
+
+<!-- ================= MAIN CONTENT ================= -->
+
+<main class="main-content">
+
+
+    <!-- TOPBAR -->
+
+    <header class="topbar">
+
+        <div class="page-heading">
+
+            <h1>Upload Dataset</h1>
+
+            <p>Upload a CSV dataset for AI-powered anomaly analysis</p>
+
+        </div>
+
+
+        <div class="topbar-right">
+
+            <button class="notification-btn">
+
+                <i class="fas fa-bell"></i>
+
+                <span></span>
+
+            </button>
+
+
+            <div class="user-profile">
+
+                <div class="avatar">
+
+                    {{ full_name[0] if full_name else "U" }}
+
+                </div>
+
+                <div class="user-details">
+
+                    <strong>{{ full_name }}</strong>
+
+                    <small>Administrator</small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- UPLOAD SECTION -->
+
+    <section class="upload-section">
+
+
+        <div class="upload-card">
+
+
+            <div class="upload-icon">
+
+                <i class="fas fa-file-csv"></i>
+
+            </div>
+
+
+            <h2>Upload Your Dataset</h2>
+
+            <p>
+
+                Select a CSV file containing numeric data
+
+                for the Deep Autoencoder model.
+
+            </p>
+
+
+            <form method="POST"
+                  enctype="multipart/form-data">
+
+
+                <label for="dataset"
+                       class="file-drop-zone">
+
+
+                    <i class="fas fa-cloud-arrow-up"></i>
+
+
+                    <strong>
+
+                        Choose a CSV file
+
+                    </strong>
+
+
+                    <span>
+
+                        Click here to browse your computer
+
+                    </span>
+
+
+                    <small>
+
+                        Supported format: .CSV
+
+                    </small>
+
+
+                    <input
+
+                        type="file"
+
+                        id="dataset"
+
+                        name="dataset"
+
+                        accept=".csv"
+
+                        required
+
+                    >
+
+                </label>
+
+
+                <div class="selected-file"
+                     id="selectedFile">
+
+                    No file selected
+
+                </div>
+
+
+                <button type="submit"
+                        class="upload-btn">
+
+                    <i class="fas fa-upload"></i>
+
+                    Upload Dataset
+
+                </button>
+
+
+            </form>
+
+
+            {% if success %}
+
+            <div class="success-message">
+
+                <i class="fas fa-circle-check"></i>
+
+                Dataset uploaded successfully!
+
+                <strong>{{ filename }}</strong>
+
+            </div>
+
+            {% endif %}
+
+
+            {% if error %}
+
+            <div class="error-message">
+
+                <i class="fas fa-circle-exclamation"></i>
+
+                {{ error }}
+
+            </div>
+
+            {% endif %}
+
+
+        </div>
+
+
+        <!-- INFORMATION PANEL -->
+
+        <div class="info-panel">
+
+
+            <h3>
+
+                <i class="fas fa-circle-info"></i>
+
+                Dataset Requirements
+
+            </h3>
+
+
+            <div class="requirement">
+
+                <i class="fas fa-check"></i>
+
+                <span>CSV file format</span>
+
+            </div>
+
+
+            <div class="requirement">
+
+                <i class="fas fa-check"></i>
+
+                <span>Numeric feature columns</span>
+
+            </div>
+
+
+            <div class="requirement">
+
+                <i class="fas fa-check"></i>
+
+                <span>Each row represents one record</span>
+
+            </div>
+
+
+            <div class="requirement">
+
+                <i class="fas fa-check"></i>
+
+                <span>Missing values are automatically handled</span>
+
+            </div>
+
+
+            <div class="requirement">
+
+                <i class="fas fa-check"></i>
+
+                <span>Data is normalized before training</span>
+
+            </div>
+
+
+            <div class="workflow-info">
+
+
+                <h4>AI Processing Workflow</h4>
+
+
+                <div class="workflow-step">
+
+                    <span>1</span>
+
+                    <p>Upload CSV Dataset</p>
+
+                </div>
+
+
+                <div class="workflow-step">
+
+                    <span>2</span>
+
+                    <p>Train Deep Autoencoder</p>
+
+                </div>
+
+
+                <div class="workflow-step">
+
+                    <span>3</span>
+
+                    <p>Detect Anomalies</p>
+
+                </div>
+
+
+                <div class="workflow-step">
+
+                    <span>4</span>
+
+                    <p>Analyze Results</p>
+
+                </div>
+
+
+            </div>
+
+
+        </div>
+
+
+    </section>
+
+
+</main>
+
+
+<script>
+
+    const fileInput =
+        document.getElementById("dataset");
+
+    const selectedFile =
+        document.getElementById("selectedFile");
+
+
+    fileInput.addEventListener(
+        "change",
+
+        function () {
+
+            if (this.files.length > 0) {
+
+                selectedFile.textContent =
+                    "Selected: " +
+                    this.files[0].name;
+
+                selectedFile.classList.add(
+                    "file-selected"
+                );
+
+            }
+
+        }
+
+    );
+
+</script>
+
+
+</body>
+
+</html>

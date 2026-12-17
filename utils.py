@@ -37,7 +37,7 @@ def preprocess_data(df):
     return data, scaler
 
 
-def save_scaler(scaler, folder="saved_model"):
+def save_scaler(scaler, folder="models"):
     """
     Save the fitted scaler.
     """
@@ -50,7 +50,7 @@ def save_scaler(scaler, folder="saved_model"):
     )
 
 
-def load_scaler(folder="saved_model"):
+def load_scaler(folder="models"):
     """
     Load saved scaler.
     """
