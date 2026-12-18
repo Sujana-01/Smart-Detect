@@ -1,27 +1,32 @@
-
+# Python environment
 venv/
 .venv/
 __pycache__/
 *.py[cod]
 
-# Databases and private data
+# Databases and private user data
 *.db
+*.sqlite
 *.sqlite3
-uploads/*
+database/
+uploads/
 
 # Trained model artifacts
+models/
 *.keras
 *.h5
 *.pkl
 
-# Generated outputs
-graphs/*
-results/*
-reports/*
+# Generated application outputs
+/graphs/
+/reports/
+/results/
 
 # Environment secrets
 .env
 .env.*
 
-# Editor files
+# Editor and operating system files
 .vscode/
+.DS_Store
+Thumbs.db
